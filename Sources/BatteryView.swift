@@ -48,6 +48,11 @@ extension Int {
     /// label shown over battery when the level is undefined or out of range
     @IBInspectable open dynamic var noLevelText: String? = "?"
 
+    /// show charging thunder icon overlapping the battery
+    @IBInspectable open dynamic var isCharging: Bool = false {
+        didSet { thunderLabel.isHidden = !isCharging }
+    }
+
     @IBInspectable open dynamic var borderColor: UIColor = .foreground {
         didSet {
             bodyOutline.borderColor = borderColor.cgColor
@@ -93,11 +98,13 @@ extension Int {
         super.layoutSubviews()
         layoutBattery()
         layoutLevel()
+        layoutThunder()
     }
 
     // MARK: - Subviews & Sublayers
 
     public let noLevelLabel = UILabel()
+    public let thunderLabel = UILabel()
     private let bodyOutline = CALayer()
     private let terminalOutline = CALayer()
     private let terminalOpening = CALayer()
@@ -113,6 +120,14 @@ extension Int {
 
         noLevelLabel.translatesAutoresizingMaskIntoConstraints = false
         addSubview(noLevelLabel)
+
+        thunderLabel.translatesAutoresizingMaskIntoConstraints = false
+        thunderLabel.text = "⚡"
+        thunderLabel.font = UIFont.systemFont(ofSize: 20, weight: .bold)
+        thunderLabel.textColor = .systemYellow
+        thunderLabel.alpha = 0.8
+        thunderLabel.isHidden = !isCharging
+        addSubview(thunderLabel)
 
         isAccessibilityElement = true
         accessibilityIdentifier = "battery"
@@ -189,6 +204,11 @@ extension Int {
     private func layoutCornerRadius() {
         bodyOutline.cornerRadius = cornerRadius != 0 ? cornerRadius : length / 10
         terminalOutline.cornerRadius = bodyOutline.cornerRadius / 2
+    }
+
+    private func layoutThunder() {
+        guard isCharging else { return }
+        thunderLabel.center = bodyOutline.center
     }
 }
 
